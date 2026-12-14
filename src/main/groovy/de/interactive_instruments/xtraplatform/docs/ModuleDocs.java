@@ -3,6 +3,7 @@ package de.interactive_instruments.xtraplatform.docs;
 import de.interactive_instruments.xtraplatform.Badge;
 import de.interactive_instruments.xtraplatform.Maintenance;
 import de.interactive_instruments.xtraplatform.Maturity;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -39,6 +40,7 @@ class ModuleDocs {
     }
 
     return api.values().stream()
-        .filter(predicate);
+        .filter(predicate)
+        .sorted(Comparator.comparing(type -> type.qualifiedName));
   }
 }

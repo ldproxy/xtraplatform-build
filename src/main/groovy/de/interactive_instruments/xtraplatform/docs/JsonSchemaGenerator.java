@@ -70,7 +70,7 @@ public class JsonSchemaGenerator {
       List<DocRef> types, Map<String, List<Map<String, String>>> discriminators) {
     Map<String, Object> sw = new LinkedHashMap<>();
     Map<String, Map<String, Set<String>>> props = new LinkedHashMap<>();
-    Set<String> required = new HashSet<>();
+    Set<String> required = new LinkedHashSet<>();
     List<Map<String, Object>> anyOf = new ArrayList<>();
     Map<String, Map<String, Set<String>>> anyOfProps = new LinkedHashMap<>();
     List<Map<String, Object>> allOf = new ArrayList<>();
@@ -131,7 +131,7 @@ public class JsonSchemaGenerator {
                 Stream.concat(
                         props.get(key).values().stream().flatMap(Collection::stream),
                         val.values().stream().flatMap(Collection::stream))
-                    .collect(Collectors.toSet());
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
             anyOf.add(
                 ImmutableMap.of(
                     "properties",
@@ -142,7 +142,7 @@ public class JsonSchemaGenerator {
             props.remove(key);
             required.remove(key);
           } else {
-            anyOf.add(Map.of("properties", ImmutableMap.of(key, val), "required", Set.of(key)));
+            anyOf.add(ImmutableMap.of("properties", ImmutableMap.of(key, val), "required", Set.of(key)));
           }
         });
 
@@ -172,7 +172,7 @@ public class JsonSchemaGenerator {
                 if (discriminator.size() == 1) {
                   property.getValue().put("const", discriminator.get(0));
                 } else if (discriminator.size() > 1) {
-                  property.getValue().put("enum", new HashSet<>(discriminator));
+                  property.getValue().put("enum", new LinkedHashSet<>(discriminator));
                 }
               }
 
@@ -231,27 +231,27 @@ public class JsonSchemaGenerator {
 
   private Map<String, Object> getSimpleType(String typeJson) {
     if (Objects.equals(typeJson, "string")) {
-      return Map.of("type", List.of("string", "number", "boolean", "null"));
+      return ImmutableMap.of("type", List.of("string", "number", "boolean", "null"));
     } else if (Objects.equals(typeJson, "number")) {
-      return Map.of(
+      return ImmutableMap.of(
           "oneOf",
           List.of(
-              Map.of("type", "number"),
-              Map.of("type", "string", "pattern", "(0|-?[1-9][0-9]*)(\\.[0-9]*)?"),
-              Map.of("type", "null")));
+              ImmutableMap.of("type", "number"),
+              ImmutableMap.of("type", "string", "pattern", "(0|-?[1-9][0-9]*)(\\.[0-9]*)?"),
+              ImmutableMap.of("type", "null")));
     } else if (Objects.equals(typeJson, "boolean")) {
-      return Map.of(
+      return ImmutableMap.of(
           "oneOf",
           List.of(
-              Map.of("type", "boolean"),
-              Map.of(
+              ImmutableMap.of("type", "boolean"),
+              ImmutableMap.of(
                   "type",
                   "string",
                   "pattern",
                   "y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF"),
-              Map.of("type", "null")));
+              ImmutableMap.of("type", "null")));
     } else {
-      return Map.of("type", typeJson);
+      return ImmutableMap.of("type", typeJson);
     }
   }
 

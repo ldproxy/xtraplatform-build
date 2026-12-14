@@ -62,21 +62,16 @@ public class Docs {
       return Stream.of();
     }
 
-    return layer.modules.values().stream()
+    return layer.modules.entrySet().stream()
+        .sorted(Map.Entry.comparingByKey())
+        .map(Map.Entry::getValue)
         .flatMap(
             module ->
                 module.getTypes(predicate).map(type -> new DocRef(this, layer, module, type)));
   }
 
   Stream<DocRef> streamTypes() {
-    return layers.stream()
-        .flatMap(
-            layer ->
-                layer.modules.values().stream()
-                    .flatMap(
-                        module ->
-                            module.api.values().stream()
-                                .map(type -> new DocRef(this, layer, module, type))));
+    return layers.stream().flatMap(layer -> getTypes(layer, type -> true));
   }
 
   Stream<LayerDocs> streamLayers() {

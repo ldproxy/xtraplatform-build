@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import javax.lang.model.SourceVersion;
 import jdk.javadoc.doclet.Doclet;
@@ -83,7 +84,7 @@ public class XtraPlatformDoclet implements Doclet {
     moduleDocs.api = typeDocs
         .stream()
         .map(ed -> new SimpleEntry<>(ed.qualifiedName, (TypeDocs)ed))
-        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, TreeMap::new));
 
     try {
       writeJson(targetPath.resolve(MOD_DOCS_FILE_NAME).toFile(), moduleDocs);

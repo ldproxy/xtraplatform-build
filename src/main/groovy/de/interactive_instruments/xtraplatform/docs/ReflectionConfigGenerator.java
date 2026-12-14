@@ -1,5 +1,6 @@
 package de.interactive_instruments.xtraplatform.docs;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import de.interactive_instruments.xtraplatform.docs.DocStep.Step;
@@ -74,7 +75,7 @@ public class ReflectionConfigGenerator {
             });
 
     if (properties.isEmpty() || type.getType().qualifiedName.endsWith(".Builder")) {
-      properties.add(Map.of("name", "<init>", "parameterTypes", List.of()));
+      properties.add(ImmutableMap.of("name", "<init>", "parameterTypes", List.of()));
     }
 
     object.put("name", restoreInnerClassName(type.getType().qualifiedName));
@@ -128,18 +129,18 @@ public class ReflectionConfigGenerator {
             .map(ReflectionConfigGenerator::restoreInnerClassName)
             .collect(Collectors.toList());
 
-    return Map.of("name", name, "parameterTypes", cleanDef);
+    return ImmutableMap.of("name", name, "parameterTypes", cleanDef);
   }
 
   private void resolveType(String type) {
     if (!nestedDefs.containsKey(type)) {
       if (!type.contains(".")) {
-        nestedDefs.put(type, Map.of("name", type, "queryAllDeclaredMethods", true));
+        nestedDefs.put(type, ImmutableMap.of("name", type, "queryAllDeclaredMethods", true));
       } else if (!type.startsWith("de.ii")) {
         String name = type.startsWith("java.") ? type : "shadow." + type;
         nestedDefs.put(
             type,
-            Map.of(
+            ImmutableMap.of(
                 "name",
                 name,
                 "queryAllDeclaredMethods",
@@ -147,10 +148,10 @@ public class ReflectionConfigGenerator {
                 "queryAllDeclaredConstructors",
                 true,
                 "methods",
-                List.of(Map.of("name", "<init>", "parameterTypes", List.of()))));
+                List.of(ImmutableMap.of("name", "<init>", "parameterTypes", List.of()))));
       } else {
         DocRef typeRef = docs.findTypeRef(type);
-        nestedDefs.put(type, Map.of());
+        nestedDefs.put(type, ImmutableMap.of());
         nestedDefs.put(type, generateObject(typeRef));
       }
     }
@@ -171,7 +172,7 @@ public class ReflectionConfigGenerator {
               .collect(Collectors.toList());
 
       for (DocRef impl : impls) {
-        nestedDefs.put(impl.getType().qualifiedName, Map.of());
+        nestedDefs.put(impl.getType().qualifiedName, ImmutableMap.of());
         nestedDefs.put(impl.getType().qualifiedName, generateObject(impl));
 
         resolveImmutables(impl);
@@ -183,12 +184,12 @@ public class ReflectionConfigGenerator {
         if (builderClass.isPresent()) {
           DocRef builder = docs.findTypeRef(builderClass.get());
 
-          nestedDefs.put(builder.getType().qualifiedName, Map.of());
+          nestedDefs.put(builder.getType().qualifiedName, ImmutableMap.of());
           nestedDefs.put(builder.getType().qualifiedName, generateObject(builder));
 
           DocRef builder2 = docs.findTypeRef(impl.getType().qualifiedName + ".Builder");
           if (Objects.nonNull(builder2)) {
-            nestedDefs.put(builder2.getType().qualifiedName, Map.of());
+            nestedDefs.put(builder2.getType().qualifiedName, ImmutableMap.of());
             nestedDefs.put(builder2.getType().qualifiedName, generateObject(builder2));
           }
         }*/
@@ -215,7 +216,7 @@ public class ReflectionConfigGenerator {
       }
 
       for (DocRef impl : impls) {
-        nestedDefs.put(impl.getType().qualifiedName, Map.of());
+        nestedDefs.put(impl.getType().qualifiedName, ImmutableMap.of());
         nestedDefs.put(impl.getType().qualifiedName, generateObject(impl));
       }
 
@@ -228,19 +229,19 @@ public class ReflectionConfigGenerator {
       if (builderClass.isPresent()) {
         DocRef builder = docs.findTypeRef(builderClass.get());
 
-        nestedDefs.put(builder.getType().qualifiedName, Map.of());
+        nestedDefs.put(builder.getType().qualifiedName, ImmutableMap.of());
         nestedDefs.put(
             builder.getType().qualifiedName,
             generateObject(
                 builder,
                 List.of(
-                    Map.of("name", "<init>", "parameterTypes", List.of()),
-                    Map.of("name", "build", "parameterTypes", List.of()))));
+                    ImmutableMap.of("name", "<init>", "parameterTypes", List.of()),
+                    ImmutableMap.of("name", "build", "parameterTypes", List.of()))));
 
         try {
           DocRef builder2 = docs.findTypeRef(typeRef.getType().qualifiedName + ".Builder");
 
-          nestedDefs.put(builder2.getType().qualifiedName, Map.of());
+          nestedDefs.put(builder2.getType().qualifiedName, ImmutableMap.of());
           nestedDefs.put(builder2.getType().qualifiedName, generateObject(builder2));
         } catch (Throwable e) {
         }
