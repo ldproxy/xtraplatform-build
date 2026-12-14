@@ -73,7 +73,7 @@ class ReflectionConfigTask extends DefaultTask {
 
     @TaskAction
     void generateFiles() {
-        Docs docs = loadDocs()
+        Docs docs = LayerDocsLoader.load(project, getSourceFiles())
         ReflectionConfigGenerator generator = new ReflectionConfigGenerator(docs, gson)
 
         List<DocRef> refs = entryPoints.collectMany { entryPoint ->
@@ -102,17 +102,6 @@ class ReflectionConfigTask extends DefaultTask {
         List<Map<String, Object>> schemas = generator.generate(refs, extraTypes)
 
         writeSchema(schemas, "reflect-config")
-    }
-
-    protected Docs loadDocs() {
-        List<LayerDocs> layers = []
-
-        getSourceFiles().files.each {
-            def docs = project.zipTree(it).matching { include 'layer-docs.json' }.singleFile
-            layers.add(gson.fromJson(docs.text, LayerDocs.class))
-        }
-
-        return new Docs(layers)
     }
 
     protected void writeSchema(List<Map<String, Object>> schema, String name) {
