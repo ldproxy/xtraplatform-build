@@ -48,7 +48,7 @@ class JsonSchemaTask extends DefaultTask {
     void generateFiles() {
         println new Date()
 
-        Docs docs = loadDocs()
+        Docs docs = LayerDocsLoader.load(project, getSourceFiles())
         JsonSchemaGenerator generator = new JsonSchemaGenerator(docs, gson)
 
         Map<String, List<DocRef>> refs = docs.findTypeByInterface("de.ii.xtraplatform.entities.domain.PersistentEntity")
@@ -116,17 +116,6 @@ class JsonSchemaTask extends DefaultTask {
         }
 
         println new Date()
-    }
-
-    protected Docs loadDocs() {
-        List<LayerDocs> layers = []
-
-        getSourceFiles().files.each {
-            def docs = project.zipTree(it).matching { include 'layer-docs.json' }.singleFile
-            layers.add(gson.fromJson(docs.text, LayerDocs.class))
-        }
-
-        return new Docs(layers)
     }
 
     protected void writeSchema(Map<String, Object> schema, String name) {

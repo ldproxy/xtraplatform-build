@@ -1,6 +1,5 @@
 package de.interactive_instruments.xtraplatform.docs
 
-import com.google.gson.Gson
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.FileCollection
 import org.gradle.api.tasks.*
@@ -39,7 +38,7 @@ class MarkdownTask extends DefaultTask {
     @TaskAction
     void generateFiles() {
         println new Date()
-        Docs docs = loadDocs()
+        Docs docs = LayerDocsLoader.load(project, getSourceFiles())
         List<DocFilesTemplate> templates = docs.getDocFilesTemplates()
 
         docs.getDocFiles()
@@ -60,18 +59,6 @@ class MarkdownTask extends DefaultTask {
                     });
         }
         println new Date()
-    }
-
-    protected Docs loadDocs() {
-        Gson gson = new Gson()
-        List<LayerDocs> layers = []
-
-        getSourceFiles().files.each {
-            def docs = project.zipTree(it).matching { include 'layer-docs.json' }.singleFile
-            layers.add(gson.fromJson(docs.text, LayerDocs.class))
-        }
-
-        return new Docs(layers)
     }
 
     protected void writeDocFile(DocRef docRef, String path, String name, List<DocTable> tables, List<DocVar> vars, List<DocI18n> templates = []) {
