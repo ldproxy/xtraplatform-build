@@ -11,10 +11,7 @@ class Common {
         publishing.with {
             repositories {
                 maven {
-                    def releasesRepoUrl = "https://dl.interactive-instruments.de/repository/maven-releases/"
-                    def snapshotsRepoUrl = "https://dl.interactive-instruments.de/repository/maven-snapshots/"
-
-                    url project.rootProject.version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+                    url MavenRepositories.writeUrl(project.rootProject.version)
                     credentials {
                         username project.rootProject.findProperty('deployUser') ?: ''
                         password project.rootProject.findProperty('deployPassword') ?: ''

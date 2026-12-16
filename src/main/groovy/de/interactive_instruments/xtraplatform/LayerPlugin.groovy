@@ -408,10 +408,7 @@ class LayerPlugin implements Plugin<Project> {
                 subproject.extensions.publishing.with {
                     repositories {
                         maven {
-                            def releasesRepoUrl = "https://dl.interactive-instruments.de/repository/maven-releases/"
-                            def snapshotsRepoUrl = "https://dl.interactive-instruments.de/repository/maven-snapshots/"
-
-                            url project.version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+                            url MavenRepositories.writeUrl(project.version)
                             credentials {
                                 username project.findProperty('deployUser') ?: ''
                                 password project.findProperty('deployPassword') ?: ''
