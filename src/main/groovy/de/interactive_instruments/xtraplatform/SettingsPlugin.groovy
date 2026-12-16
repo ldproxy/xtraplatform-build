@@ -120,10 +120,10 @@ class SettingsPlugin implements Plugin<Settings> {
                     gradlePluginPortal()
                     mavenCentral()
                     maven {
-                        url "https://dl.interactive-instruments.de/repository/maven-releases/"
+                        url MavenRepositories.RELEASES_READ
                     }
                     maven {
-                        url "https://dl.interactive-instruments.de/repository/maven-snapshots/"
+                        url MavenRepositories.SNAPSHOTS_READ
                     }
                 }
 
@@ -141,10 +141,10 @@ class SettingsPlugin implements Plugin<Settings> {
                 repositories {
                     mavenCentral()
                     maven {
-                        url "https://dl.interactive-instruments.de/repository/maven-releases/"
+                        url MavenRepositories.RELEASES_READ
                     }
                     maven {
-                        url "https://dl.interactive-instruments.de/repository/maven-snapshots/"
+                        url MavenRepositories.SNAPSHOTS_READ
                     }
                     // dagger-auto snapshots
                     maven {
